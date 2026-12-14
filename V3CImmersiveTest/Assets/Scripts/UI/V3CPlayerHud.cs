@@ -578,7 +578,7 @@ namespace IDCC.V3CDecoder.Demo
                 if (!ri.IsMatch(text) || !rp.IsMatch(text)) throw new Exception("no server entry in config.json");
                 text = ri.Replace(text, "\"IP\": \"" + ip + "\"", 1);
                 text = rp.Replace(text, "\"Port\": " + port, 1);
-                File.WriteAllText(path, text);
+                WriteConfig(path, text);
                 m_testStatus.text = "Saved. Close and reopen the app to apply.";
                 m_testStatus.color = Good;
             }
@@ -586,6 +586,32 @@ namespace IDCC.V3CDecoder.Demo
             {
                 m_testStatus.text = "Could not save: " + e.Message;
                 m_testStatus.color = Warn;
+            }
+        }
+
+        // A config.json copied to the device with adb belongs to the shell user and is read-only for the app,
+        // but the folder is the app's own: write a new file next to it and replace the old one.
+        private static void WriteConfig(string path, string text)
+        {
+            try
+            {
+                File.WriteAllText(path, text);
+            }
+            catch (UnauthorizedAccessException)
+            {
+                string tmp = path + ".tmp";
+                try
+                {
+                    File.WriteAllText(tmp, text);
+                    File.Delete(path);
+                    File.Move(tmp, path);
+                }
+                catch
+                {
+                    // keep the temporary file when the old one is already gone: it is then the only copy
+                    if (File.Exists(path)) { try { File.Delete(tmp); } catch { } }
+                    throw;
+                }
             }
         }
 
