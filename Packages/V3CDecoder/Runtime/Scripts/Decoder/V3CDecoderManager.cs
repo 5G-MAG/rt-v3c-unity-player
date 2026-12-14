@@ -234,6 +234,13 @@ namespace IDCC.V3CDecoder
             Debug.Log($"Change Media: Request = {id}, current = {m_currentMediaId}");
             if (m_isInit && m_isStarted)
             {
+                // A request for another media that never became ready leaves the plugin on that media while
+                // m_currentMediaId still names the previous one. Going back to the previous media is then a
+                // real change: forget the current id, as at start-up, so that Update runs the ready sequence again.
+                if (id == m_currentMediaId && m_requestedMediaId != m_currentMediaId)
+                {
+                    m_currentMediaId = -1;
+                }
                 if (CheckMediaId(id) && (id != m_currentMediaId))
                 {
                     m_requestedMediaId = id;
