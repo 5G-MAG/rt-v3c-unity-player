@@ -89,6 +89,25 @@ namespace IDCC.V3CDecoder.Demo
             m_v3cDecoder.ChangeMedia(m_mediaIndex);
         }
 
+        // Starts the plugin again on the given playlist entry. ChangeMedia ignores a request for the media
+        // id it holds as current, which is wrong after a failed attempt on another entry: the plugin is
+        // still on the failed entry while the manager reports the previous one as current.
+        public void RestartMedia(int index)
+        {
+            int num_media = (int)DecoderPluginInterface.GetNumberOfMedia();
+            if (index < 0 || index >= num_media)
+            {
+                return;
+            }
+            m_mediaIndex = index;
+            Debug.Log($"Restarting on media at index {m_mediaIndex}");
+            if (m_v3cDecoder.m_isStarted)
+            {
+                m_v3cDecoder.Stop();
+            }
+            m_v3cDecoder.StartPlugin(m_mediaIndex);
+        }
+
         public void LoadNextMedia()
         {
             m_mediaIndex = (m_mediaIndex + 1) % (int)DecoderPluginInterface.GetNumberOfMedia();

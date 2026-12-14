@@ -372,7 +372,13 @@ namespace IDCC.V3CDecoder.Demo
         private void PlayLocalCopy()
         {
             HideError();
-            if (m_localIdx >= 0) PlayIndex(m_localIdx);
+            if (m_localIdx < 0 || m_scene == null) return;
+            // restart the plugin on the local title: ChangeMedia ignores it when the manager still holds this
+            // title as the current media, which is the case after a failed attempt on its streamed twin
+            CloseLibrary();
+            m_isLoading = true;
+            m_scene.RestartMedia(m_localIdx);
+            m_lastTouch = Time.unscaledTime;
         }
 
         private void Retry()
